@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Internal — Pengajuan Pembelian | PT. Jagad Nusantara Energi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#10151A;
+    --panel:#1B2229;
+    --panel-alt:#222B33;
+    --border:#2E3A42;
+    --amber:#E08A2E;
+    --amber-dim:#8A5A20;
+    --steel:#5C7A88;
+    --green:#4FAE6D;
+    --red:#D9584A;
+    --text:#E7E9E4;
+    --text-dim:#8C9A9E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;}
+
+  /* ---------- Access gate ---------- */
+  #gate{
+    position:fixed;inset:0;z-index:50;
+    background:radial-gradient(circle at 30% 20%, #1a232b 0%, #0c1012 70%);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:18px;padding:24px;text-align:center;
+  }
+  #gate .badge{
+    font-size:11px;color:var(--amber);letter-spacing:.18em;
+    border:1px solid var(--amber-dim);padding:4px 10px;border-radius:2px;
+  }
+  #gate h1{font-size:clamp(22px,4vw,32px);margin:6px 0 0;}
+  #gate p{color:var(--text-dim);font-size:13px;max-width:360px;margin:0;}
+  #gate input{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font-family:'JetBrains Mono',monospace;font-size:20px;letter-spacing:.4em;
+    text-align:center;padding:12px 16px;border-radius:4px;width:220px;
+  }
+  #gate input:focus{outline:none;border-color:var(--amber);}
+  #gate button{
+    background:var(--amber);color:#0F1412;border:none;font-weight:600;
+    padding:11px 28px;border-radius:4px;cursor:pointer;font-size:13px;
+    letter-spacing:.05em;text-transform:uppercase;
+  }
+  #gate button:hover{background:#f0993c;}
+  #gate .err{color:var(--red);font-size:12px;min-height:16px;}
+  #gate .hint{color:#4d5a60;font-size:11px;}
+
+  .role-cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:520px;}
+  .role-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:8px;
+    padding:14px 16px;display:flex;align-items:flex-start;gap:10px;
+    text-align:left;flex:1 1 220px;max-width:250px;
+  }
+  .role-card .dot{margin-top:5px;flex-shrink:0;animation:none;}
+  .role-title{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.03em;font-size:12.5px;color:var(--text);}
+  .role-desc{font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.45;}
+
+  /* ---------- Layout ---------- */
+  header.topbar{
+    border-bottom:1px solid var(--border);
+    padding:16px 28px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+    background:linear-gradient(180deg,#141b21 0%, #10151A 100%);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:38px;height:38px;border-radius:6px;
+    background:conic-gradient(from 210deg, var(--amber), var(--amber-dim), var(--amber));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald',sans-serif;font-weight:700;color:#0F1412;font-size:16px;
+  }
+  .brand .name{font-size:16px;font-weight:600;}
+  .brand .sub{font-size:11px;color:var(--text-dim);letter-spacing:.06em;}
+  .status-live{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-dim);letter-spacing:.08em;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(79,174,109,.5);}50%{opacity:.55;box-shadow:0 0 0 5px rgba(79,174,109,0);}}
+
+  .logout-btn{
+    background:transparent;border:1px solid var(--border);color:var(--text-dim);
+    padding:7px 14px;border-radius:5px;font-size:11.5px;letter-spacing:.05em;
+    cursor:pointer;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:600;
+    transition:border-color .15s,color .15s;
+  }
+  .logout-btn:hover{border-color:var(--red);color:var(--red);}
+
+  .ticker-wrap{
+    border-bottom:1px solid var(--border);background:#151b21;overflow:hidden;
+    white-space:nowrap;position:relative;
+  }
+  .ticker-wrap::before,.ticker-wrap::after{
+    content:"";position:absolute;top:0;bottom:0;width:40px;z-index:2;
+  }
+  .ticker-wrap::before{left:0;background:linear-gradient(90deg,#151b21,transparent);}
+  .ticker-wrap::after{right:0;background:linear-gradient(270deg,#151b21,transparent);}
+  .ticker{display:inline-block;padding:9px 0;animation:scroll 32s linear infinite;}
+  .ticker span.item{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;margin-right:36px;color:var(--text-dim);
+  }
+  .ticker span.item b{color:var(--amber);font-weight:600;}
+  .ticker span.up{color:var(--green);}
+  .ticker span.down{color:var(--red);}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion: reduce){
+    .ticker{animation:none;}
+    .dot{animation:none;}
+  }
+
+  main{
+    display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:22px;
+    padding:24px 28px 60px;max-width:1400px;margin:0 auto;
+  }
+  @media (max-width:960px){ main{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:8px;
+    padding:20px;
+  }
+  .panel h2{
+    font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.05em;
+    font-size:15px;margin:0 0 4px;color:var(--text);
+  }
+  .panel .eyebrow{font-size:10.5px;color:var(--amber);letter-spacing:.14em;margin-bottom:2px;display:block;}
+  .panel .desc{color:var(--text-dim);font-size:12px;margin:0 0 18px;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:6px;letter-spacing:.02em;}
+  .field input, .field select{
+    width:100%;background:var(--panel-alt);border:1px solid var(--border);color:var(--text);
+    padding:9px 10px;border-radius:5px;font-size:13.5px;font-family:'Inter',sans-serif;
+  }
+  .field input.mono, .field select.mono{font-family:'JetBrains Mono',monospace;}
+  .field input:focus, .field select:focus{outline:none;border-color:var(--amber);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  fieldset{border:1px dashed var(--border);border-radius:6px;padding:14px 14px 4px;margin:18px 0 16px;}
+  fieldset legend{font-size:11px;color:var(--steel);letter-spacing:.08em;padding:0 6px;text-transform:uppercase;}
+
+  .calc-box{
+    background:var(--panel-alt);border:1px solid var(--border);border-radius:6px;
+    padding:12px 14px;margin:6px 0 18px;font-family:'JetBrains Mono',monospace;font-size:13px;
+  }
+  .calc-row{display:flex;justify-content:space-between;padding:3px 0;color:var(--text-dim);}
+  .calc-row b{color:var(--text);font-weight:600;}
+  .calc-row.total{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;color:var(--amber);font-size:14.5px;}
+  .calc-row.total b{color:var(--amber);}
+  .note{font-size:10.5px;color:#5d6a70;margin-top:2px;}
+
+  button.submit{
+    width:100%;background:var(--amber);color:#0F1412;border:none;
+    padding:13px;border-radius:6px;font-weight:700;font-size:13.5px;letter-spacing:.04em;
+    text-transform:uppercase;cursor:pointer;margin-top:4px;
+  }
+  button.submit:hover{background:#f0993c;}
+  button.submit:disabled{background:#5c5145;cursor:not-allowed;}
+  .form-msg{font-size:12px;margin-top:10px;min-height:16px;}
+  .form-msg.ok{color:var(--green);}
+  .form-msg.err{color:var(--red);}
+
+  /* stats + chart + table */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  @media (max-width:720px){ .stats-grid{grid-template-columns:repeat(2,1fr);} }
+  .stat-card{background:var(--panel-alt);border:1px solid var(--border);border-radius:7px;padding:13px 14px;}
+  .stat-card .label{font-size:10.5px;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;}
+  .stat-card .value{font-family:'JetBrains Mono',monospace;font-size:19px;color:var(--text);margin-top:5px;}
+  .stat-card .value.amber{color:var(--amber);}
+
+  .chart-box{background:var(--panel-alt);border:1px solid var(--border);border-radius:7px;padding:14px;margin-bottom:20px;}
+  .chart-box canvas{max-height:230px;}
+
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  thead th{
+    text-align:left;color:var(--text-dim);font-weight:600;font-size:10.5px;letter-spacing:.05em;
+    text-transform:uppercase;border-bottom:1px solid var(--border);padding:8px 8px;white-space:nowrap;
+  }
+  tbody td{border-bottom:1px solid #232b32;padding:9px 8px;color:var(--text);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  tbody tr:hover{background:#1f2830;}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:7px;}
+  .empty-row td{color:var(--text-dim);text-align:center;padding:26px 8px;font-family:'Inter',sans-serif;}
+  .code-pill{background:#2a2118;color:var(--amber);border-radius:4px;padding:2px 6px;font-size:11px;}
+
+  footer{max-width:1400px;margin:0 auto;padding:0 28px 40px;color:#4d5a60;font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  footer a{color:var(--steel);cursor:pointer;text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<!-- ============ DASHBOARD KODE (ACCESS GATE) ============ -->
+<div id="gate">
+  <span class="badge">CLOSED ACCESS · INTERNAL SYSTEM</span>
+  <h1 class="display">Dashboard Kode Akses</h1>
+  <p style="max-width:460px;">PT. Jagad Nusantara Energi. Pilih jenis kode sesuai peran Anda, lalu masukkan di kolom bawah untuk masuk.</p>
+
+  <div class="role-cards">
+    <div class="role-card">
+      <span class="dot" style="background:var(--amber);"></span>
+      <div>
+        <div class="role-title">Kode Pengajuan Pembelian</div>
+        <div class="role-desc">Isi &amp; ajukan pembelian BBM. Hanya 1 kode ini yang berlaku, mencegah tabrakan input.</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <span class="dot" style="background:var(--steel);"></span>
+      <div>
+        <div class="role-title">Kode Operasional</div>
+        <div class="role-desc">Pantau data realtime — ticker, grafik harga, dan log pengajuan. Akses lihat saja.</div>
+      </div>
+    </div>
+  </div>
+
+  <input id="gateInput" class="mono" type="password" maxlength="10" placeholder="••••" autocomplete="off">
+  <div class="err" id="gateErr"></div>
+  <button id="gateBtn">Masuk</button>
+  <span class="hint">Kode akses diverifikasi oleh server (tidak disimpan di halaman ini). Hubungi admin sistem jika lupa kode.</span>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" style="display:none;">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">JNE</div>
+      <div>
+        <div class="name">PT. Jagad Nusantara Energi</div>
+        <div class="sub">Sistem Pengajuan Pembelian &amp; Trading Desk — Internal</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <span class="status-live" id="roleBadge"></span>
+      <div class="status-live"><span class="dot"></span> LIVE · Data realtime tersinkron</div>
+      <button id="logoutBtn" class="logout-btn">← Dashboard Kode</button>
+    </div>
+  </header>
+
+  <div class="ticker-wrap">
+    <div class="ticker mono" id="ticker"><span class="item">Memuat data ticker…</span></div>
+  </div>
+
+  <main id="mainGrid">
+    <!-- ================= FORM (ADMIN ONLY) ================= -->
+    <section class="panel" id="formPanel">
+      <span class="eyebrow">Formulir</span>
+      <h2>Pengajuan Pembelian Baru</h2>
+      <p class="desc">Lengkapi rincian di bawah untuk mengajukan pembelian BBM ke produsen. Data akan langsung tampil di dashboard realtime.</p>
+
+      <form id="pengajuanForm">
+        <fieldset>
+          <legend>Trader / Purchaser <span style="color:var(--steel);">— Data Master</span></legend>
+          <div class="field">
+            <label for="traderSelect">Trader Terdaftar</label>
+            <select id="traderSelect" class="mono">
+              <option value="">— Memuat data trader —</option>
+            </select>
+            <div class="note" id="traderMasterNote">Sumber: data master trader (terpusat, tersinkron ke semua sesi).</div>
+          </div>
+
+          <a id="toggleNewTrader" style="font-size:11.5px;color:var(--steel);cursor:pointer;text-decoration:underline;">+ Daftarkan trader baru ke data master</a>
+
+          <div id="newTraderBox" style="display:none;margin-top:10px;">
+            <div class="row2">
+              <div class="field">
+                <label for="newTraderNama">Nama Trader Baru</label>
+                <input type="text" id="newTraderNama" placeholder="cth. Rian Pradana">
+              </div>
+              <div class="field">
+                <label for="newTraderKode">Kode Purchaser / Trader</label>
+                <input type="text" id="newTraderKode" class="mono" placeholder="cth. TRD-045">
+              </div>
+            </div>
+            <div class="form-msg" id="newTraderMsg"></div>
+            <button type="button" id="saveNewTraderBtn" class="submit" style="background:var(--steel);margin-top:2px;">Simpan ke Data Master</button>
+          </div>
+        </fieldset>
+
+
+        <div class="field">
+          <label for="kodeProdusen">Kode Produsen (Singkatan)</label>
+          <select id="kodeProdusen" class="mono">
+            <option value="PTM">PTM — Pertamina</option>
+            <option value="SHL">SHL — Shell Indonesia</option>
+            <option value="BPAKR">BPAKR — BP-AKR</option>
+            <option value="VVO">VVO — Vivo Energy</option>
+            <option value="XOM">XOM — ExxonMobil</option>
+            <option value="PTN">PTN — Petronas</option>
+            <option value="LAINNYA">LAINNYA — Isi manual</option>
+          </select>
+        </div>
+        <div class="field" id="kodeProdusenCustomWrap" style="display:none;">
+          <label for="kodeProdusenCustom">Kode Produsen (manual)</label>
+          <input type="text" id="kodeProdusenCustom" class="mono" placeholder="cth. XYZ">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="volume">Volume Pengajuan (Liter)</label>
+            <input type="number" id="volume" class="mono" min="1" step="1" placeholder="cth. 8000" required>
+          </div>
+          <div class="field">
+            <label for="hargaLiter">Harga per Liter (Rp)</label>
+            <input type="number" id="hargaLiter" class="mono" min="1" step="1" placeholder="cth. 9850" required>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="tglKedatangan">Tanggal Estimasi Kedatangan</label>
+            <input type="date" id="tglKedatangan" required>
+          </div>
+          <div class="field">
+            <label for="jamKedatangan">Jam Estimasi Kedatangan</label>
+            <input type="time" id="jamKedatangan" class="mono" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lokasiZona">Lokasi Penerimaan (Zona Semarang)</label>
+          <select id="lokasiZona">
+            <option>Semarang Tengah</option>
+            <option>Semarang Utara</option>
+            <option>Semarang Timur</option>
+            <option>Semarang Selatan</option>
+            <option>Semarang Barat</option>
+            <option>Genuk</option>
+            <option>Gayamsari</option>
+            <option>Pedurungan</option>
+            <option>Tembalang</option>
+            <option>Banyumanik</option>
+            <option>Gunungpati</option>
+            <option>Mijen</option>
+            <option>Ngaliyan</option>
+            <option>Tugu</option>
+            <option>Candisari</option>
+            <option>Gajahmungkur</option>
+          </select>
+        </div>
+
+        <div class="calc-box" id="calcPembelian">
+          <div class="calc-row"><span>Volume × Harga/Liter</span><b id="calcPembelianDetail">0 L × Rp0</b></div>
+          <div class="calc-row total"><span>Total Pembelian</span><b id="calcPembelianTotal">Rp0</b></div>
+        </div>
+
+        <fieldset>
+          <legend>Rincian Biaya Pengiriman (di luar pajak)</legend>
+          <div class="row2">
+            <div class="field">
+              <label for="ongkirAngkut">Biaya Transportasi / Angkut (Rp)</label>
+              <input type="number" id="ongkirAngkut" class="mono" min="0" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="ongkirBongkar">Biaya Bongkar Muat (Rp)</label>
+              <input type="number" id="ongkirBongkar" class="mono" min="0" step="1" value="0">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="ongkirAsuransi">Biaya Asuransi Pengiriman (Rp)</label>
+              <input type="number" id="ongkirAsuransi" class="mono" min="0" step="1" value="0">
+            </div>
+            <div class="field">
+              <label for="ongkirLain">Biaya Lain-lain (Rp)</label>
+              <input type="number" id="ongkirLain" class="mono" min="0" step="1" value="0">
+            </div>
+          </div>
+          <div class="calc-box" style="margin-top:2px;">
+            <div class="calc-row total"><span>Subtotal Biaya Pengiriman</span><b id="calcOngkirTotal">Rp0</b></div>
+            <div class="note">*Belum termasuk PPN/pajak lainnya.</div>
+          </div>
+        </fieldset>
+
+        <div class="calc-box">
+          <div class="calc-row total"><span>Grand Total (Pembelian + Ongkir, excl. pajak)</span><b id="calcGrandTotal">Rp0</b></div>
+        </div>
+
+        <button type="submit" class="submit" id="submitBtn">Ajukan Pembelian</button>
+        <div class="form-msg" id="formMsg"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="viewerNotice" style="display:none;">
+      <span class="eyebrow">Mode Operasional</span>
+      <h2>Akses Input Dinonaktifkan</h2>
+      <p class="desc" style="margin-bottom:0;">Kode Operasional hanya memberi akses baca (lihat data realtime). Untuk mengajukan pembelian, gunakan Kode Pengajuan Pembelian yang dipegang petugas berwenang. Dashboard di sebelah tetap tersinkron realtime.</p>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Pengajuan</div>
+          <div class="value" id="statCount">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Volume (L)</div>
+          <div class="value" id="statVolume">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Nilai Pembelian</div>
+          <div class="value amber" id="statNilai">Rp0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Rata-rata Harga/L</div>
+          <div class="value" id="statAvgHarga">Rp0</div>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:16px 16px 6px;margin-bottom:0;">
+        <span class="eyebrow">Realtime</span>
+        <h2 style="margin-bottom:14px;">Pergerakan Harga per Liter</h2>
+        <div class="chart-box">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:16px;">
+        <span class="eyebrow">Log</span>
+        <h2 style="margin-bottom:14px;">Data Pengajuan Pembelian</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu Input</th>
+                <th>Trader</th>
+                <th>Kode</th>
+                <th>Produsen</th>
+                <th>Volume (L)</th>
+                <th>Est. Kedatangan</th>
+                <th>Zona</th>
+                <th>Harga/L</th>
+                <th>Total Pembelian</th>
+                <th>Ongkir (excl. pajak)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr class="empty-row"><td colspan="10">Belum ada pengajuan tercatat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>PT. Jagad Nusantara Energi — Internal use only. Halaman ini di-block dari indeks pencarian (noindex).</span>
+    <a id="resetLink" style="display:none;">Reset data demo</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Base URL kosong = API di-serve dari origin yang sama (backend men-serve file ini juga).
+  // Kalau frontend & backend dipisah di deployment, isi misalnya:
+  // const API_BASE = 'https://api.jne-pengajuan.example.com';
+  const API_BASE = '';
+
+  let token = localStorage.getItem('jne_token') || null;
+  let role = localStorage.getItem('jne_role') || null;
+  let records = [];
+  let traders = [];
+  let chart = null;
+  let eventSource = null;
+
+  const gate = document.getElementById('gate');
+  const app = document.getElementById('app');
+
+  // ---------- Helper: panggilan API dengan token otomatis ----------
+  async function api(path, options = {}) {
+    const res = await fetch(API_BASE + path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        ...(options.headers || {}),
+      },
+    });
+    if (res.status === 401) {
+      // Token kedaluwarsa/tidak valid -> paksa kembali ke Dashboard Kode.
+      logout(true);
+      throw new Error('Sesi berakhir, silakan masuk kembali.');
+    }
+    let body = null;
+    try { body = await res.json(); } catch (e) { /* respons kosong, mis. 204 */ }
+    if (!res.ok) {
+      throw new Error((body && body.error) || 'Terjadi kesalahan pada server.');
+    }
+    return body;
+  }
+
+  // ---------- Access gate: login ke backend ----------
+  document.getElementById('gateBtn').addEventListener('click', tryUnlock);
+  document.getElementById('gateInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+  async function tryUnlock(){
+    const kode = document.getElementById('gateInput').value.trim();
+    const errEl = document.getElementById('gateErr');
+    const btn = document.getElementById('gateBtn');
+    if(!kode){ errEl.textContent = 'Masukkan kode akses.'; return; }
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    try{
+      const res = await fetch(API_BASE + '/api/auth/login', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ kode })
+      });
+      const body = await res.json();
+      if(!res.ok){
+        errEl.textContent = body.error || 'Kode akses salah.';
+        return;
+      }
+      token = body.token;
+      role = body.role;
+      localStorage.setItem('jne_token', token);
+      localStorage.setItem('jne_role', role);
+      errEl.textContent = '';
+      document.getElementById('gateInput').value = '';
+      await enterApp();
+    }catch(e){
+      errEl.textContent = 'Tidak bisa menghubungi server. Coba lagi.';
+    }finally{
+      btn.disabled = false; btn.textContent = 'Masuk';
+    }
+  }
+
+  async function enterApp(){
+    gate.style.display = 'none';
+    app.style.display = 'block';
+    applyRole();
+    await init();
+  }
+
+  function applyRole(){
+    const formPanel = document.getElementById('formPanel');
+    const viewerNotice = document.getElementById('viewerNotice');
+    const mainGrid = document.getElementById('mainGrid');
+    const resetLink = document.getElementById('resetLink');
+    const roleBadge = document.getElementById('roleBadge');
+    if(role === 'pengajuan'){
+      formPanel.style.display = 'block';
+      viewerNotice.style.display = 'none';
+      resetLink.style.display = 'inline';
+      mainGrid.style.gridTemplateColumns = '';
+      roleBadge.innerHTML = '<span class="dot" style="background:var(--amber);"></span> Mode: Pengajuan Pembelian';
+    } else {
+      formPanel.style.display = 'none';
+      viewerNotice.style.display = 'block';
+      resetLink.style.display = 'none';
+      mainGrid.style.gridTemplateColumns = '1fr';
+      roleBadge.innerHTML = '<span class="dot" style="background:var(--steel);"></span> Mode: Operasional (Live Data)';
+    }
+  }
+
+  // ---------- Producer code custom toggle ----------
+  const kodeProdusenSel = document.getElementById('kodeProdusen');
+  const customWrap = document.getElementById('kodeProdusenCustomWrap');
+  kodeProdusenSel.addEventListener('change', ()=>{
+    customWrap.style.display = kodeProdusenSel.value === 'LAINNYA' ? 'block' : 'none';
+  });
+  function currentKodeProdusen(){
+    if(kodeProdusenSel.value === 'LAINNYA'){
+      return (document.getElementById('kodeProdusenCustom').value || 'LAINNYA').toUpperCase();
+    }
+    return kodeProdusenSel.value;
+  }
+
+  // ---------- Rupiah formatting ----------
+  function rp(n){
+    n = Number(n)||0;
+    return 'Rp' + n.toLocaleString('id-ID', {maximumFractionDigits:0});
+  }
+
+  // ---------- Live calculation (tampilan saja - angka final dihitung ulang di server) ----------
+  const volumeEl = document.getElementById('volume');
+  const hargaEl = document.getElementById('hargaLiter');
+  const ongkirIds = ['ongkirAngkut','ongkirBongkar','ongkirAsuransi','ongkirLain'];
+
+  function recalc(){
+    const vol = Number(volumeEl.value)||0;
+    const harga = Number(hargaEl.value)||0;
+    const totalPembelian = vol*harga;
+    document.getElementById('calcPembelianDetail').textContent = vol.toLocaleString('id-ID') + ' L × ' + rp(harga);
+    document.getElementById('calcPembelianTotal').textContent = rp(totalPembelian);
+
+    const ongkirTotal = ongkirIds.reduce((sum,id)=> sum + (Number(document.getElementById(id).value)||0), 0);
+    document.getElementById('calcOngkirTotal').textContent = rp(ongkirTotal);
+    document.getElementById('calcGrandTotal').textContent = rp(totalPembelian + ongkirTotal);
+  }
+  [volumeEl, hargaEl, ...ongkirIds.map(id=>document.getElementById(id))].forEach(el=>{
+    el.addEventListener('input', recalc);
+  });
+
+  // ---------- Trader master data (dari backend sungguhan) ----------
+  const traderSelect = document.getElementById('traderSelect');
+
+  async function loadTraders(){
+    try{
+      traders = await api('/api/traders');
+      renderTraderOptions();
+    }catch(e){
+      traderSelect.innerHTML = '<option value="">— Gagal memuat data trader —</option>';
+    }
+  }
+  function renderTraderOptions(selectKode){
+    if(!traders.length){
+      traderSelect.innerHTML = '<option value="">— Belum ada trader terdaftar —</option>';
+      return;
+    }
+    traderSelect.innerHTML = traders
+      .map(t => `<option value="${t.kode}">${t.nama} — ${t.kode}</option>`)
+      .join('');
+    if(selectKode) traderSelect.value = selectKode;
+  }
+
+  document.getElementById('toggleNewTrader').addEventListener('click', ()=>{
+    const box = document.getElementById('newTraderBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.getElementById('saveNewTraderBtn').addEventListener('click', async ()=>{
+    const msg = document.getElementById('newTraderMsg');
+    const nama = document.getElementById('newTraderNama').value.trim();
+    const kode = document.getElementById('newTraderKode').value.trim().toUpperCase();
+    if(!nama || !kode){
+      msg.textContent = 'Isi nama dan kode trader terlebih dahulu.';
+      msg.className = 'form-msg err';
+      return;
+    }
+    try{
+      const created = await api('/api/traders', { method:'POST', body: JSON.stringify({ kode, nama }) });
+      traders.push(created);
+      renderTraderOptions(created.kode);
+      document.getElementById('newTraderNama').value = '';
+      document.getElementById('newTraderKode').value = '';
+      document.getElementById('newTraderBox').style.display = 'none';
+      msg.textContent = '';
+    }catch(e){
+      msg.textContent = e.message;
+      msg.className = 'form-msg err';
+    }
+  });
+
+  // ---------- Pengajuan: load + submit ----------
+  const form = document.getElementById('pengajuanForm');
+
+  async function loadRecords(){
+    try{
+      records = await api('/api/pengajuan');
+    }catch(e){
+      records = [];
+    }
+    render();
+  }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    const msg = document.getElementById('formMsg');
+
+    if(role !== 'pengajuan'){
+      msg.textContent = 'Kode Operasional tidak memiliki izin input.';
+      msg.className = 'form-msg err';
+      return;
+    }
+
+    const traderKode = traderSelect.value;
+    const kodeProdusen = currentKodeProdusen();
+    const vol = Number(volumeEl.value)||0;
+    const harga = Number(hargaEl.value)||0;
+    const tgl = document.getElementById('tglKedatangan').value;
+    const jam = document.getElementById('jamKedatangan').value;
+    const zona = document.getElementById('lokasiZona').value;
+    const ongkirAngkut = Number(document.getElementById('ongkirAngkut').value)||0;
+    const ongkirBongkar = Number(document.getElementById('ongkirBongkar').value)||0;
+    const ongkirAsuransi = Number(document.getElementById('ongkirAsuransi').value)||0;
+    const ongkirLain = Number(document.getElementById('ongkirLain').value)||0;
+
+    if(!traderKode || !vol || !harga || !tgl || !jam){
+      msg.textContent = 'Pilih trader terdaftar dan lengkapi semua kolom wajib sebelum mengajukan.';
+      msg.className = 'form-msg err';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Menyimpan…';
+
+    try{
+      // Catatan: total/subtotal TIDAK dikirim - backend yang menghitung ulang
+      // semua nilai uang dari volume, harga, dan rincian ongkir di bawah ini.
+      await api('/api/pengajuan', {
+        method:'POST',
+        body: JSON.stringify({
+          traderKode, kodeProdusen,
+          volumeLiter: vol, hargaLiter: harga,
+          tglKedatangan: tgl, jamKedatangan: jam,
+          zonaPenerimaan: zona,
+          ongkirAngkut, ongkirBongkar, ongkirAsuransi, ongkirLain
+        })
+      });
+      msg.textContent = 'Pengajuan berhasil disimpan dan tampil di dashboard realtime.';
+      msg.className = 'form-msg ok';
+      form.reset();
+      document.getElementById('lokasiZona').selectedIndex = 0;
+      customWrap.style.display='none';
+      recalc();
+      setTimeout(()=>{ msg.textContent=''; }, 4000);
+      // Data akan otomatis masuk ke tabel/chart lewat event SSE 'pengajuan:new'
+      // (lihat connectStream()) - tidak perlu fetch ulang manual di sini.
+    }catch(e){
+      msg.textContent = e.message;
+      msg.className = 'form-msg err';
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Ajukan Pembelian';
+    }
+  });
+
+  // ---------- Render ----------
+  function fmtWaktu(iso){
+    const d = new Date(iso);
+    return d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' ' + d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  }
+  function fmtKedatangan(r){
+    const tglOnly = (r.tgl_kedatangan || '').slice(0,10);
+    const d = new Date(tglOnly + 'T' + r.jam_kedatangan);
+    return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) + ' · ' + String(r.jam_kedatangan).slice(0,5);
+  }
+
+  function renderStats(){
+    const count = records.length;
+    const totalVol = records.reduce((s,r)=>s+Number(r.volume_liter),0);
+    const totalNilai = records.reduce((s,r)=>s+Number(r.total_pembelian),0);
+    const avgHarga = count ? records.reduce((s,r)=>s+Number(r.harga_liter),0)/count : 0;
+    document.getElementById('statCount').textContent = count.toLocaleString('id-ID');
+    document.getElementById('statVolume').textContent = totalVol.toLocaleString('id-ID');
+    document.getElementById('statNilai').textContent = rp(totalNilai);
+    document.getElementById('statAvgHarga').textContent = rp(Math.round(avgHarga));
+  }
+
+  function renderTicker(){
+    const ticker = document.getElementById('ticker');
+    if(!records.length){
+      ticker.innerHTML = '<span class="item">Belum ada transaksi masuk — pengajuan baru akan tampil di sini secara realtime.</span>';
+      return;
+    }
+    const items = records.slice(0,14).map(r=>{
+      return `<span class="item"><b>${r.kode_produsen}</b> ${rp(r.harga_liter)}/L · ${Number(r.volume_liter).toLocaleString('id-ID')} L · ${r.zona_penerimaan} · ${r.trader_kode}</span>`;
+    }).join('');
+    ticker.innerHTML = items + items;
+  }
+
+  function renderTable(){
+    const body = document.getElementById('tableBody');
+    if(!records.length){
+      body.innerHTML = '<tr class="empty-row"><td colspan="10">Belum ada pengajuan tercatat.</td></tr>';
+      return;
+    }
+    body.innerHTML = records.map(r=>`
+      <tr>
+        <td>${fmtWaktu(r.waktu_input)}</td>
+        <td style="font-family:'Inter',sans-serif;">${r.trader_nama}</td>
+        <td><span class="code-pill">${r.trader_kode}</span></td>
+        <td>${r.kode_produsen}</td>
+        <td>${Number(r.volume_liter).toLocaleString('id-ID')}</td>
+        <td>${fmtKedatangan(r)}</td>
+        <td style="font-family:'Inter',sans-serif;">${r.zona_penerimaan}</td>
+        <td>${rp(r.harga_liter)}</td>
+        <td>${rp(r.total_pembelian)}</td>
+        <td>${rp(r.ongkir_total)}</td>
+      </tr>
+    `).join('');
+  }
+
+  const PRODUCER_COLORS = {
+    PTM:'#E08A2E', SHL:'#5C7A88', BPAKR:'#4FAE6D', VVO:'#D9584A', XOM:'#c9a15a', PTN:'#7f9fb0'
+  };
+  function colorFor(code){ return PRODUCER_COLORS[code] || '#9aa7ab'; }
+
+  function renderChart(){
+    const ctx = document.getElementById('priceChart');
+    const sorted = [...records].sort((a,b)=> new Date(a.waktu_input) - new Date(b.waktu_input));
+    const byProducer = {};
+    sorted.forEach(r=>{
+      if(!byProducer[r.kode_produsen]) byProducer[r.kode_produsen] = [];
+      byProducer[r.kode_produsen].push({x: r.waktu_input, y: Number(r.harga_liter)});
+    });
+    const datasets = Object.keys(byProducer).map(code=>({
+      label: code,
+      data: byProducer[code],
+      borderColor: colorFor(code),
+      backgroundColor: colorFor(code),
+      tension:.25,
+      pointRadius:3,
+      borderWidth:2,
+    }));
+
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type:'line',
+      data:{ datasets },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        parsing:false,
+        scales:{
+          x:{ type:'time', time:{unit:'day'}, grid:{color:'#2E3A42'}, ticks:{color:'#8C9A9E', font:{family:'JetBrains Mono', size:10}} },
+          y:{ grid:{color:'#2E3A42'}, ticks:{ color:'#8C9A9E', font:{family:'JetBrains Mono', size:10}, callback:v=>'Rp'+v.toLocaleString('id-ID') } }
+        },
+        plugins:{
+          legend:{ labels:{ color:'#E7E9E4', font:{family:'Oswald', size:11}, boxWidth:12 } },
+          tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + rp(c.parsed.y) } }
+        }
+      }
+    });
+  }
+
+  function render(){
+    renderStats();
+    renderTicker();
+    renderTable();
+    renderChart();
+  }
+
+  // ---------- Realtime via Server-Sent Events (bukan polling lagi) ----------
+  function connectStream(){
+    if(eventSource) eventSource.close();
+    eventSource = new EventSource(API_BASE + '/api/stream?token=' + encodeURIComponent(token));
+
+    eventSource.addEventListener('pengajuan:new', (e)=>{
+      const record = JSON.parse(e.data);
+      records.unshift(record);
+      render();
+    });
+    eventSource.addEventListener('trader:new', (e)=>{
+      const trader = JSON.parse(e.data);
+      if(!traders.some(t=>t.kode===trader.kode)){
+        traders.push(trader);
+        renderTraderOptions();
+      }
+    });
+    eventSource.addEventListener('pengajuan:reset', ()=>{
+      records = [];
+      render();
+    });
+    eventSource.onerror = ()=>{
+      // Browser EventSource otomatis mencoba reconnect sendiri.
+    };
+  }
+
+  // ---------- Reset data (role: pengajuan) ----------
+  document.getElementById('resetLink').addEventListener('click', async ()=>{
+    if(!confirm('Hapus seluruh data pengajuan? Tindakan tidak bisa dibatalkan.')) return;
+    try{
+      await api('/api/pengajuan', { method:'DELETE' });
+      records = [];
+      render();
+    }catch(e){
+      alert(e.message);
+    }
+  });
+
+  // ---------- Init & Logout ----------
+  async function init(){
+    const d = new Date(Date.now() + 24*3600*1000);
+    document.getElementById('tglKedatangan').value = d.toISOString().slice(0,10);
+    document.getElementById('jamKedatangan').value = '09:00';
+    recalc();
+    await Promise.all([loadRecords(), loadTraders()]);
+    connectStream();
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    if(!confirm('Kembali ke Dashboard Kode? Anda perlu memasukkan kode akses lagi untuk masuk kembali.')) return;
+    logout();
+  });
+
+  function logout(silent){
+    if(eventSource){ eventSource.close(); eventSource = null; }
+    token = null; role = null; records = []; traders = [];
+    localStorage.removeItem('jne_token');
+    localStorage.removeItem('jne_role');
+    if(chart){ chart.destroy(); chart = null; }
+
+    form.reset();
+    document.getElementById('formMsg').textContent = '';
+    document.getElementById('kodeProdusenCustomWrap').style.display = 'none';
+    document.getElementById('newTraderBox').style.display = 'none';
+    document.getElementById('newTraderMsg').textContent = '';
+    document.getElementById('mainGrid').style.gridTemplateColumns = '';
+    document.getElementById('formPanel').style.display = 'block';
+    document.getElementById('viewerNotice').style.display = 'none';
+    document.getElementById('resetLink').style.display = 'none';
+    document.getElementById('roleBadge').innerHTML = '';
+
+    app.style.display = 'none';
+    gate.style.display = 'flex';
+    const gateInput = document.getElementById('gateInput');
+    gateInput.value = '';
+    document.getElementById('gateErr').textContent = silent ? 'Sesi berakhir, silakan masuk kembali.' : '';
+    gateInput.focus();
+  }
+
+  // ---------- Auto-login kalau sudah ada token tersimpan (refresh halaman) ----------
+  (async function bootstrap(){
+    if(token && role){
+      try{
+        await enterApp();
+      }catch(e){
+        logout(true);
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment variables (rahasia - JANGAN pernah di-commit)
+.env
+.env.local
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

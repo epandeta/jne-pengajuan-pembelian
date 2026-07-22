@@ -1,0 +1,19 @@
+# Opsional — cuma untuk menjalankan PostgreSQL secara lokal dengan cepat.
+# Jalankan: docker compose up -d
+# Lalu set DATABASE_URL di .env sesuai kredensial di bawah ini.
+version: "3.8"
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jne_user
+      POSTGRES_PASSWORD: jne_password
+      POSTGRES_DB: jne_pengajuan
+    ports:
+      - "5432:5432"
+    volumes:
+      - jne_pgdata:/var/lib/postgresql/data
+
+volumes:
+  jne_pgdata:
